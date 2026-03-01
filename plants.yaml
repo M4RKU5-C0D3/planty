@@ -1,0 +1,80 @@
+esphome:
+  name: planty
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Planty Fallback Hotspot"
+    password: !secret wifi_ap_password
+
+captive_portal:
+
+# I2C bus configuration
+i2c:
+  sda: 21 # yellow
+  scl: 22 # orange
+  scan: true
+
+# https://esphome.io/guides/getting_started_command_line/#adding-some-features
+switch:
+  - platform: gpio
+    name: "LED"
+    pin: GPIO25
+
+sensor:
+    # Bosch BME280 temperature, humidity and pressure sensor
+    # @see https://esphome.io/components/sensor/bme280/
+  - platform: bme280_i2c
+    address: 0x76
+    temperature:
+      name: "Temperature"
+    pressure:
+      name: "Pressure"
+    humidity:
+      name: "Humidity"
+    update_interval: 60s
+
+    # CJMCU MAX44003 ambient light sensor
+    # @see https://esphome.io/components/sensor/max44009/ 
+  - platform: max44009
+    name: "Light"
+    address: 0x4A
+    update_interval: 60s
+    icon: "mdi:brightness-5"
+
+    # DIY MORE capacitive soil moisture sensor v1.2
+    # @see https://esphome.io/components/sensor/adc/
+  - platform: adc
+    pin: GPIO34
+    name: "Soil Moisture"
+    attenuation: 12db
+    update_interval: 60s
+    filters:
+      - calibrate_linear:
+          - 2.90 -> 0
+          - 1.45 -> 100
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: "mdi:water-percent"
+
+# to build & upload @see https://esphome.io/guides/cli/#run-command
